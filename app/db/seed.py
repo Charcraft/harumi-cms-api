@@ -31,7 +31,7 @@ def seed_database(db: Session) -> None:
         db.add_all(
             [
                 User(
-                    id=uuidv7(),
+                    id="0192a3b4-0001-7000-8000-000000000001",
                     email="harumi@harumi.dev",
                     full_name="Harumi Jacqueline Rincón Acero",
                     role="ADMIN",
@@ -39,7 +39,7 @@ def seed_database(db: Session) -> None:
                     avatar_url="/site/imagenes/perfil.jpeg",
                 ),
                 User(
-                    id=uuidv7(),
+                    id="0192a3b4-0002-7000-8000-000000000002",
                     email="editor@harumi.dev",
                     full_name="Editor Invitado UPChiapas",
                     role="EDITOR",

@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.core.problems import register_problem_handlers
-from app.db.database import Base, SessionLocal, engine, sync_sqlite_to_blob
+from app.db.database import Base, SessionLocal, engine, refresh_sqlite_from_blob, sync_sqlite_to_blob
 from app.db.seed import seed_database
 from app.routers import auth, blog, documents, landing, media, metrics, public, templates, tools
 
@@ -69,9 +69,12 @@ def create_app() -> FastAPI:
 
     @app.middleware("http")
     async def persist_state_middleware(request: Request, call_next):
+        if request.url.path.startswith("/api/"):
+            is_write = request.method in ("POST", "PUT", "PATCH", "DELETE")
+            refresh_sqlite_from_blob(force=is_write)
         response = await call_next(request)
         response.headers["X-CMS-Version"] = settings.APP_VERSION
-        if request.method in ("POST", "PUT", "PATCH", "DELETE") and response.status_code < 400:
+        if request.method in ("POST", "PUT", "PATCH", "DELETE") and response.status_code < 400 and request.url.path.startswith("/api/"):
             sync_sqlite_to_blob()
         return response
 

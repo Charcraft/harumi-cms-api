@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from pathlib import Path
 from typing import Generator
 
@@ -17,6 +18,10 @@ class Base(DeclarativeBase):
     pass
 
 
+_last_blob_etag: str | None = None
+_last_blob_check_ts: float = 0.0
+
+
 def _blob_headers(extra: dict[str, str] | None = None) -> dict[str, str]:
     headers = {
         "Authorization": f"Bearer {settings.BLOB_READ_WRITE_TOKEN}",
@@ -27,9 +32,15 @@ def _blob_headers(extra: dict[str, str] | None = None) -> dict[str, str]:
     return headers
 
 
-def _restore_sqlite_from_blob() -> None:
+def refresh_sqlite_from_blob(force: bool = False) -> bool:
+    """Descarga la version mas reciente de SQLite desde Vercel Blob si cambio."""
+    global _last_blob_etag, _last_blob_check_ts
     if settings.DATABASE_URL or not settings.BLOB_READ_WRITE_TOKEN:
-        return
+        return False
+    now = time.monotonic()
+    if not force and (now - _last_blob_check_ts) < 2.0:
+        return False
+    _last_blob_check_ts = now
     db_path = Path(settings.SQLITE_DB_PATH)
     db_path.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -40,29 +51,46 @@ def _restore_sqlite_from_blob() -> None:
                 headers=_blob_headers(),
             )
             if resp.status_code != 200:
-                return
+                return False
             blobs = resp.json().get("blobs", [])
             match = next((b for b in blobs if b.get("pathname") == settings.BLOB_STATE_PATH), None)
             if not match:
-                return
+                return False
+            marker = f"{match.get('uploadedAt')}:{match.get('size')}"
+            if _last_blob_etag == marker and db_path.exists():
+                return False
             file_resp = client.get(match["url"], headers={"Cache-Control": "no-cache"})
             if file_resp.status_code == 200 and file_resp.content.startswith(b"SQLite format 3"):
-                db_path.write_bytes(file_resp.content)
-                logger.info("SQLite restaurado desde Vercel Blob (%d bytes)", len(file_resp.content))
+                try:
+                    engine.dispose()
+                except Exception:
+                    pass
+                tmp_path = db_path.with_suffix(".db.tmp")
+                tmp_path.write_bytes(file_resp.content)
+                tmp_path.replace(db_path)
+                _last_blob_etag = marker
+                logger.info("SQLite actualizado desde Vercel Blob (%d bytes)", len(file_resp.content))
+                return True
     except Exception as exc:
         logger.warning("No se pudo restaurar SQLite desde Vercel Blob: %s", exc)
+    return False
 
 
 def sync_sqlite_to_blob() -> None:
+    global _last_blob_etag, _last_blob_check_ts
     if settings.DATABASE_URL or not settings.BLOB_READ_WRITE_TOKEN:
         return
     db_path = Path(settings.SQLITE_DB_PATH)
     if not db_path.exists():
         return
     try:
+        engine.dispose()
+    except Exception:
+        pass
+    try:
         raw = db_path.read_bytes()
-        with httpx.Client(timeout=8.0) as client:
-            client.put(
+        with httpx.Client(timeout=10.0) as client:
+            resp = client.put(
                 f"https://blob.vercel-storage.com/{settings.BLOB_STATE_PATH}",
                 content=raw,
                 headers=_blob_headers(
@@ -74,6 +102,9 @@ def sync_sqlite_to_blob() -> None:
                     }
                 ),
             )
+            if resp.status_code in (200, 201):
+                _last_blob_check_ts = time.monotonic()
+                _last_blob_etag = None
     except Exception as exc:
         logger.warning("No se pudo sincronizar SQLite hacia Vercel Blob: %s", exc)
 
@@ -104,7 +135,6 @@ def upload_bytes_to_blob(pathname: str, data: bytes, content_type: str) -> str |
 def _build_engine():
     if settings.DATABASE_URL:
         return create_engine(settings.DATABASE_URL, pool_pre_ping=True, future=True)
-    _restore_sqlite_from_blob()
     db_path = Path(settings.SQLITE_DB_PATH)
     db_path.parent.mkdir(parents=True, exist_ok=True)
     return create_engine(
@@ -115,6 +145,7 @@ def _build_engine():
 
 
 engine = _build_engine()
+refresh_sqlite_from_blob(force=True)
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False, expire_on_commit=False)
 
 

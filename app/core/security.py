@@ -36,7 +36,7 @@ def verify_password(password: str, stored_hash: str) -> bool:
         return False
 
 
-def create_token(subject: str, role: str, token_type: str = "access") -> tuple[str, int]:
+def create_token(subject: str, role: str, token_type: str = "access", email: str | None = None) -> tuple[str, int]:
     now = datetime.now(timezone.utc)
     if token_type == "refresh":
         delta = timedelta(days=settings.JWT_REFRESH_DAYS)
@@ -46,6 +46,7 @@ def create_token(subject: str, role: str, token_type: str = "access") -> tuple[s
     payload: dict[str, Any] = {
         "sub": subject,
         "role": role,
+        "email": email,
         "type": token_type,
         "iat": int(now.timestamp()),
         "exp": int(exp.timestamp()),
@@ -94,6 +95,8 @@ def get_current_user(
         )
     payload = decode_token(credentials.credentials, expected_type="access")
     user = db.get(User, payload["sub"])
+    if not user and payload.get("email"):
+        user = db.query(User).filter(User.email == payload["email"]).first()
     if not user or not user.is_active:
         raise ProblemDetailError(
             status=401,

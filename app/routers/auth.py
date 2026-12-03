@@ -22,8 +22,8 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
             detail="El correo o la contraseña son incorrectos.",
             error_type="https://harumi.dev/problems/invalid-credentials",
         )
-    access, expires_in = create_token(user.id, user.role, "access")
-    refresh, _ = create_token(user.id, user.role, "refresh")
+    access, expires_in = create_token(user.id, user.role, "access", email=user.email)
+    refresh, _ = create_token(user.id, user.role, "refresh", email=user.email)
     return TokenResponse(
         access_token=access,
         refresh_token=refresh,
@@ -42,10 +42,12 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
 def refresh_tokens(payload: RefreshRequest, db: Session = Depends(get_db)) -> TokenResponse:
     claims = decode_token(payload.refresh_token, expected_type="refresh")
     user = db.get(User, claims["sub"])
+    if not user and claims.get("email"):
+        user = db.query(User).filter(User.email == claims["email"]).first()
     if not user or not user.is_active:
         raise ProblemDetailError(status=401, title="Usuario inactivo", detail="No se puede renovar la sesion.")
-    access, expires_in = create_token(user.id, user.role, "access")
-    new_refresh, _ = create_token(user.id, user.role, "refresh")
+    access, expires_in = create_token(user.id, user.role, "access", email=user.email)
+    new_refresh, _ = create_token(user.id, user.role, "refresh", email=user.email)
     return TokenResponse(
         access_token=access,
         refresh_token=new_refresh,
