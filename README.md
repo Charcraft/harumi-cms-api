@@ -2,6 +2,14 @@
 
 Backend REST y WebSocket para la materia de **Aplicaciones Web** (Universidad Politécnica de Chiapas · Ingeniería en Tecnologías de la Información e Innovación Digital · Grupo `4.° C`).
 
+### Enlaces en producción
+- **API en vivo:** https://harumi-cms-api.vercel.app
+- **Swagger UI interactivo:** https://harumi-cms-api.vercel.app/docs
+- **ReDoc:** https://harumi-cms-api.vercel.app/redoc
+- **Frontend CMS desplegado:** https://harumi-cms-frontend.vercel.app
+- **Landing Profesional en vivo:** https://harumi-cms-api.vercel.app/site/landing/
+- **Blog Personal en vivo:** https://harumi-cms-api.vercel.app/site/blog/
+
 Administra, audita, mide y sirve en tiempo real los dos proyectos web de **Harumi Jacqueline Rincón Acero**:
 1. **Landing Profesional (`Harumi.Dev`):** Portada/Hero, Lenguajes, Proyectos, Eventos y Torneos de Robótica, Certificaciones, SEO y paleta *coquette*.
 2. **Blog Personal (`Harumi.Dev`):** Publicaciones con flujo editorial, carrusel de destacados *Projekt* y moderación de comentarios.
