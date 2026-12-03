@@ -1,0 +1,14 @@
+services:
+  harumi-cms-api:
+    build: .
+    container_name: harumi-cms-api
+    ports:
+      - "8080:8080"
+    environment:
+      - APP_ENV=production
+      - SQLITE_DB_PATH=/app/data/harumi_cms.db
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production}
+      - CORS_ORIGINS=${CORS_ORIGINS:-*}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

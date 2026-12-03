@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harumi | Mi Blog Personal</title>
+  <link rel="stylesheet" href="/site/styles.css">
+  <style>
+    body { padding-top: 80px; background-color: #fcf4f6; }
+    .dashboard-blog { max-width: 1200px; margin: 20px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 25px; }
+    .fila-superior { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; align-items: stretch; }
+    .caja-dashboard { background: #ffffff; border-radius: 20px; padding: 20px; border: 2px solid #ffd1dc; box-shadow: 0 8px 20px rgba(0,0,0,0.03); display: flex; flex-direction: column; gap: 12px; }
+    .titulo-caja { font-size: 1rem; color: #b56576; font-weight: bold; border-bottom: 2px solid #f8bbd0; padding-bottom: 5px; }
+    .perfil-mini-info { display: flex; align-items: center; gap: 10px; background: #fdf2f4; padding: 10px; border-radius: 12px; }
+    .perfil-mini-info img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+    .input-nuevo-post { width: 100%; padding: 8px 12px; border: 1px solid #f8bbd0; border-radius: 10px; font-size: 0.85rem; outline: none; background: #fff; }
+    .btn-publicar { background: #b56576; color: white; border: none; padding: 9px 12px; border-radius: 10px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+    .btn-publicar:hover { background: #885A5C; }
+    .projekt-carrusel-box { position: relative; background: #fdf2f4; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px dashed #f8bbd0; flex-grow: 1; min-height: 185px; }
+    .projekt-carrusel-box img { width: 100%; height: 185px; object-fit: cover; border-radius: 10px; }
+    .btn-carrusel { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(181, 101, 118, 0.85); color: white; border: none; width: 32px; height: 32px; border-radius: 50%; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .carrusel-izq { left: 8px; }
+    .carrusel-der { right: 8px; }
+    .comentario-caja-reaccion { background: #fcf4f6; padding: 10px; border-radius: 10px; border-left: 3px solid #b56576; font-size: 0.85rem; color: #444; }
+    .fila-inferior-posts { background: #ffffff; border-radius: 20px; padding: 20px; border: 2px solid #ffd1dc; box-shadow: 0 8px 20px rgba(0,0,0,0.03); }
+    .posts-grid-horizontal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 12px; }
+    .post-card-mini { background: #fdf2f4; border: 1px solid #f8bbd0; border-radius: 12px; padding: 12px; text-align: center; transition: transform 0.2s; }
+    .post-card-mini:hover { transform: translateY(-3px); background: #fff0f3; }
+    .post-card-mini img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+    .post-card-mini span { font-size: 0.85rem; color: #555; font-weight: 600; display: block; }
+    .post-card-fecha { font-size: 0.72rem; color: #b56576; margin: 3px 0 6px; }
+    .post-card-texto { font-size: 0.78rem; color: #666; text-align: left; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    @media (max-width: 900px) { .fila-superior { grid-template-columns: 1fr; } .posts-grid-horizontal { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="nav-container">
+      <a href="/site/landing/" class="logo" id="site-logo">Harumi<span>.Dev</span></a>
+      <ul class="nav-links">
+        <li><a href="/site/landing/">Inicio</a></li>
+        <li><a href="/site/blog/">Blog</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="dashboard-blog">
+    <div class="fila-superior">
+      <div class="caja-dashboard">
+        <div class="titulo-caja">Perfil Editorial</div>
+        <div class="perfil-mini-info">
+          <img id="author-img" src="/site/imagenes/perfil.jpeg" alt="Harumi">
+          <div>
+            <strong id="author-name" style="font-size: 0.9rem; color: #885A5C;">Harumi Jacqueline</strong>
+            <p id="author-role" style="font-size: 0.75rem; color: #777;">Ing. en TI e Innovación Digital</p>
+          </div>
+        </div>
+        <p id="author-bio" style="font-size: 0.84rem; color: #666;">Bitácora personal de proyectos de software, torneos de robótica y vida universitaria en UPChiapas.</p>
+        <p style="font-size: 0.76rem; color: #999; margin-top: auto;">Gestionado en tiempo real desde Harumi.Dev Studio CMS.</p>
+      </div>
+
+      <div class="caja-dashboard">
+        <div class="titulo-caja">Projekt (Más Importantes)</div>
+        <div class="projekt-carrusel-box">
+          <button id="carrusel-izq" class="btn-carrusel carrusel-izq" type="button">&lt;</button>
+          <img id="carrusel-img" src="/site/imagenes/campeonato-nacional-de-robotica.jpeg" alt="Proyecto Destacado">
+          <button id="carrusel-der" class="btn-carrusel carrusel-der" type="button">&gt;</button>
+        </div>
+        <p id="carrusel-texto" style="font-size: 0.85rem; color: #666; text-align: center; font-weight: 600;"></p>
+      </div>
+
+      <div class="caja-dashboard">
+        <div class="titulo-caja">Comentarios (Reacciones)</div>
+        <div id="lista-comentarios" style="display:flex; flex-direction:column; gap:10px; max-height: 170px; overflow-y: auto;"></div>
+        <form id="form-comentario" style="display:flex; flex-direction:column; gap:8px; margin-top:auto;">
+          <input type="text" id="input-autor" class="input-nuevo-post" placeholder="Tu nombre...">
+          <input type="text" id="input-comentario" class="input-nuevo-post" placeholder="Escribe un comentario..." required>
+          <button type="submit" class="btn-publicar">Comentar</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="fila-inferior-posts">
+      <div class="titulo-caja">Publicaciones y Trabajos</div>
+      <div class="posts-grid-horizontal" id="posts-grid"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p id="footer-text">&copy; 2026 Harumi Jacqueline Rincón Acero.</p>
+  </footer>
+
+  <script>
+    function esc(v) { return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function fmtDate(iso) { if (!iso) return ''; const p = iso.split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso; }
+    let featured = [], idx = 0;
+
+    function showSlide(i) {
+      if (!featured.length) return;
+      idx = (i + featured.length) % featured.length;
+      const item = featured[idx];
+      document.getElementById('carrusel-img').src = item.imagen || '/site/imagenes/perfil.jpeg';
+      document.getElementById('carrusel-texto').textContent = item.titulo;
+    }
+
+    async function loadBlog() {
+      const res = await fetch('/api/v1/public/blog');
+      if (!res.ok) return;
+      const data = await res.json();
+      const p = data.profile;
+      document.documentElement.style.setProperty('--acento', p.accent_color || '#FFB6C1');
+      document.documentElement.style.setProperty('--titulo-lila', p.title_lilac_color || '#9D8BB0');
+      document.getElementById('site-logo').innerHTML = `${esc(p.logo_primary)}<span>${esc(p.logo_accent)}</span>`;
+      document.getElementById('author-img').src = p.profile_image || '/site/imagenes/perfil.jpeg';
+      document.getElementById('author-name').textContent = p.blog_author_name;
+      document.getElementById('author-role').textContent = p.blog_author_role;
+      document.getElementById('footer-text').textContent = p.footer_text;
+
+      featured = data.featured || [];
+      showSlide(0);
+
+      document.getElementById('posts-grid').innerHTML = (data.posts || []).map(post => `
+        <article class="post-card-mini">
+          <img src="${esc(post.imagen)}" alt="${esc(post.titulo)}" onerror="this.src='/site/imagenes/perfil.jpeg'">
+          <span>${esc(post.titulo)}</span>
+          <p class="post-card-fecha">${fmtDate(post.fecha)} · ${esc(post.categoria)}</p>
+          <p class="post-card-texto">${esc(post.contenido)}</p>
+        </article>
+      `).join('');
+
+      document.getElementById('lista-comentarios').innerHTML = (data.comments || []).map(c => `
+        <div class="comentario-caja-reaccion">
+          <p><strong>${esc(c.autor)}:</strong> "${esc(c.texto)}"</p>
+        </div>
+      `).join('') || '<p style="font-size:0.85rem;color:#777;">Sé la primera persona en comentar.</p>';
+    }
+
+    document.getElementById('carrusel-izq').addEventListener('click', () => showSlide(idx - 1));
+    document.getElementById('carrusel-der').addEventListener('click', () => showSlide(idx + 1));
+    document.getElementById('form-comentario').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const autor = document.getElementById('input-autor').value;
+      const texto = document.getElementById('input-comentario').value;
+      const r = await fetch('/api/v1/public/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ autor, texto })
+      });
+      if (r.ok) { e.target.reset(); loadBlog(); }
+    });
+
+    loadBlog();
+    fetch('/api/v1/metrics/events', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        site_slug: 'blog',
+        path: '/site/blog/',
+        event_type: 'pageview',
+        dwell_seconds: 150,
+        referrer: document.referrer ? new URL(document.referrer).hostname : 'directo'
+      })
+    }).catch(() => {});
+  </script>
+</body>
+</html>

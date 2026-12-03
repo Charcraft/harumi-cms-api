@@ -1,0 +1,23 @@
+sequenceDiagram
+  autonumber
+  actor H as Harumi (Admin)
+  participant FE as CMS Frontend (React+TS)
+  participant API as FastAPI CMS Core & Site API
+  participant DB as SQLite/Blob Persistence
+  participant PUB as Sitio Publico (Landing/Blog)
+  participant MET as Metrics API
+
+  H->>FE: Inicia sesion (harumi@harumi.dev)
+  FE->>API: POST /api/v1/auth/login
+  API-->>FE: 200 OK { access_token, refresh_token }
+  H->>FE: Edita Hero / Proyectos / Post del Blog
+  FE->>FE: Renderiza iframe en vivo con styles.css real
+  H->>FE: Clic en "Guardar cambios"
+  FE->>API: PUT/POST con Bearer JWT + Idempotency-Key
+  API->>DB: Valida esquema Pydantic v2 + persiste + AuditLog
+  API-->>FE: 200/201 JSON actualizado
+  PUB->>API: GET /api/v1/public/landing o /blog
+  API-->>PUB: Contenido actualizado al instante
+  PUB->>MET: POST /api/v1/metrics/events (pageview)
+  FE->>MET: GET /api/v1/metrics/summary?days=14
+  MET-->>FE: Estadisticas reales + salud editorial

@@ -1,0 +1,29 @@
+flowchart LR
+  subgraph Client["Frontend CMS (React 19 + TypeScript + Vite)"]
+    UI["Harumi.Dev Studio\n10 vistas separadas (MVVM)"]
+    PREV["Vista Previa en Vivo\n(iframe con styles.css real)"]
+  end
+
+  subgraph Backend["harumi-cms-api (FastAPI + SQLAlchemy 2.0)"]
+    AUTH["Auth API\nJWT Access/Refresh"]
+    CORE["CMS Core API\nTemplates · Documents · Estados"]
+    SITES["Site APIs\nLanding Profesional · Blog Personal"]
+    MEDIA["Media & Tools API\nUpload MIME · Backup JSON · Auditoria"]
+    METRICS["Metrics API (2a API)\nEventos · Retencion · Salud Editorial"]
+    PUB["Entrega Publica\n/site/landing/ · /site/blog/"]
+  end
+
+  DB[("SQLite / PostgreSQL\n+ Vercel Blob Sync")]
+
+  UI -->|REST JSON + JWT + Idempotency-Key| AUTH
+  UI --> CORE
+  UI --> SITES
+  UI --> MEDIA
+  UI --> METRICS
+  UI -.->|Delta en vivo| PREV
+  CORE --> DB
+  SITES --> DB
+  MEDIA --> DB
+  METRICS --> DB
+  PUB -->|GET /api/v1/public/*| SITES
+  PUB -->|POST /api/v1/metrics/events| METRICS

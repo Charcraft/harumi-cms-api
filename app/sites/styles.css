@@ -1,0 +1,467 @@
+/* --- VARIABLES DE COLOR Y FUENTES PASTEL (ACTUALIZADAS PARA EL ESTILO COQUETTE) --- */
+:root {
+    /* Fondo nebuloso */
+    --bg-nebuloso: linear-gradient(135deg, #FFF0F5 0%, #F4F0FE 50%, #FFF0F5 100%);
+    /* Fondo de las tarjetas: blanco puro para que resalten */
+    --bg-secundario: #FFFFFF; 
+    /* Acento principal: Rosa pastel coquette (botones, líneas, texto cursivo) */
+    --acento: #FFB6C1; 
+    /* Lila pastel para los títulos principales */
+    --titulo-lila: #9D8BB0; 
+    /* Texto principal: Un gris/lavanda oscuro para legibilidad sin ser negro */
+    --texto-principal: #7A6F86; 
+    /* Texto secundario: Gris suave */
+    --texto-secundario: #9CA3AF; 
+    /* Bordes sutiles en tono lila muy claro */
+    --borde: #F3E8FF; 
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    /* Fondo con degradado suave lila/rosa como en tu imagen, con textura de nubes pura CSS */
+    background: var(--bg-nebuloso);
+    position: relative;
+    overflow-x: hidden;
+    color: var(--texto-principal);
+    line-height: 1.6;
+    scroll-behavior: smooth;
+}
+
+/* DECORACIÓN DE FONDO PURA CSS (NUBES Y ESTRELLAS) */
+body::before, body::after {
+    content: '';
+    position: fixed;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+    border-radius: 50%;
+    z-index: -1;
+}
+
+body::before { top: 10%; left: 5%; transform: scale(1.5); }
+body::after { bottom: 15%; right: 10%; transform: scale(1.2); }
+
+/* Simulación de estrellas con CSS puro */
+.star {
+    position: fixed;
+    width: 2px;
+    height: 2px;
+    background: #FFF;
+    border-radius: 50%;
+    z-index: -1;
+    opacity: 0.5;
+}
+/* Tendrías que añadir más .star elements en el HTML para salpicar el fondo */
+
+
+section {
+    padding: 6rem 2rem 2rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.titulo-seccion {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 2px solid var(--borde);
+    padding-bottom: 0.5rem;
+    color: var(--titulo-lila);
+}
+
+/* --- HEADER Y NAVEGACIÓN --- */
+header {
+    /* Blanco semi-transparente para la barra superior */
+    background-color: rgba(255, 255, 255, 0.7); 
+    backdrop-filter: blur(10px);
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    border-bottom: 1px solid var(--borde);
+}
+
+.nav-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.2rem 2rem;
+}
+
+.logo {
+    color: var(--titulo-lila);
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.logo span {
+    color: var(--acento);
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+}
+
+.nav-links a {
+    color: var(--texto-principal);
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.nav-links a:hover {
+    color: var(--acento);
+}
+
+/* --- HERO / SOBRE MÍ --- */
+.sobre-mi-container {
+    display: flex;
+    align-items: center;
+    gap: 4rem;
+    padding-top: 4rem;
+}
+
+.sobre-mi-texto {
+    flex: 1;
+}
+
+.hero-sub {
+    color: var(--texto-principal);
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+/* ESTA CLASE ES NUEVA: Úsala en tu HTML para tu nombre cursivo */
+.nombre-cursiva {
+    color: var(--acento);
+    font-family: 'Brush Script MT', 'Dancing Script', cursive;
+    font-size: 1.8rem;
+    font-weight: normal;
+}
+
+.hero-titulo {
+    font-size: 3.5rem;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    color: var(--titulo-lila); /* Tono moradito de la imagen */
+}
+
+.hero-descripcion {
+    color: var(--texto-principal);
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+}
+
+/* BOTÓN REDONDEADITO Y ROSA (ESTILO CHAVA) */
+.btn-cta {
+    display: inline-block;
+    background-color: var(--acento);
+    color: #FFFFFF;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 25px; /* Lo hace en forma de pastilla */
+    text-decoration: none;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(255, 182, 193, 0.4); /* Sombrita rosa */
+    transition: all 0.3s ease;
+}
+
+.btn-cta:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(255, 182, 193, 0.6);
+}
+
+.sobre-mi-foto-wrapper {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    position: relative; /* Para el moño */
+}
+
+.sobre-mi-foto-marco {
+    width: 280px;
+    height: 280px;
+    position: relative;
+    border-radius: 12px; /* Bordes más suaves */
+    overflow: hidden;
+    border: 3px solid var(--titulo-lila);
+    box-shadow: 0 10px 25px rgba(157, 139, 176, 0.2);
+}
+
+.perfil-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* RECREACIÓN DE MOÑO CON CSS PURO EN LA FOTO */
+.sobre-mi-foto-wrapper::before,
+.sobre-mi-foto-wrapper::after {
+    content: '';
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle, #FFF 10%, var(--acento) 70%);
+    border-radius: 50% 50% 10% 50%;
+    transform: rotate(-15deg);
+    top: -20px;
+    left: 20px;
+    z-index: 2;
+    box-shadow: 0 4px 10px rgba(255, 182, 193, 0.5);
+}
+
+.sobre-mi-foto-wrapper::after {
+    border-radius: 50% 50% 50% 10%;
+    transform: rotate(15deg);
+    left: auto;
+    right: 20px;
+}
+
+/* --- TARJETAS GENERALES (Skills, Proyectos, Eventos) (ACTUALIZADAS PARA FLORES PURA CSS) --- */
+/* Agregamos blanco de fondo, sombras suaves a todas las tarjetas y posición relativa */
+.skill-card, .proyecto-card, .evento-card, .cert-item {
+    background-color: var(--bg-secundario);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    position: relative; /* Para las flores de CSS puro */
+    box-shadow: 0 4px 15px rgba(157, 139, 176, 0.08); /* Sombra súper sutil */
+    transition: transform 0.3s ease;
+}
+
+.skill-card:hover, .proyecto-card:hover, .evento-card:hover {
+    transform: translateY(-5px);
+}
+
+/* RECREACIÓN DE FLOR SECA CON CSS PURO EN TARJETAS */
+.skill-card::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    width: 20px;
+    height: 20px;
+    background: radial-gradient(circle, var(--acento) 30%, transparent 60%);
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-30deg);
+    z-index: -1;
+}
+
+.skill-card::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    right: -10px;
+    width: 15px;
+    height: 15px;
+    background: radial-gradient(circle, #FFF0F5 20%, #7A6F86 70%); /* Color de flor seca */
+    border-radius: 50% 50% 0 50%;
+    transform: rotate(20deg);
+    z-index: -1;
+}
+
+
+/* --- SKILLS / LENGUAJES --- */
+.skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1.5rem;
+}
+
+.skill-card {
+    padding: 1.5rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+/* --- PROYECTOS --- */
+.proyectos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.proyecto-card {
+    padding: 2rem;
+}
+
+.proyecto-titulo {
+    font-size: 1.4rem;
+    margin-bottom: 0.75rem;
+    color: var(--titulo-lila);
+}
+
+.proyecto-desc {
+    color: var(--texto-secundario);
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+}
+
+.proyecto-tech {
+    display: flex;
+    gap: 0.75rem;
+    list-style: none;
+    font-family: monospace;
+    font-size: 0.85rem;
+    color: var(--acento);
+    flex-wrap: wrap;
+}
+
+/* --- EVENTOS --- */
+.eventos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.evento-contenedor-img {
+    height: 200px;
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+}
+
+.evento-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.evento-card:hover .evento-img {
+    transform: scale(1.05);
+}
+
+.evento-info {
+    padding: 1.5rem;
+}
+
+.evento-tag {
+    display: inline-block;
+    font-family: monospace;
+    font-size: 0.75rem;
+    color: var(--acento);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+}
+
+.evento-titulo {
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+    color: var(--titulo-lila);
+}
+
+.evento-desc {
+    color: var(--texto-secundario);
+    font-size: 0.9rem;
+}
+
+/* --- CERTIFICACIONES --- */
+.cert-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.cert-item {
+    border-left: 4px solid var(--acento);
+    padding: 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 0 12px 12px 0;
+}
+
+.cert-info h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+    color: var(--titulo-lila);
+}
+
+.cert-info p {
+    color: var(--texto-secundario);
+    font-size: 0.9rem;
+}
+
+.cert-fecha {
+    font-family: monospace;
+    color: var(--acento);
+    font-size: 0.9rem;
+}
+
+/* --- FOOTER --- */
+footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    border-top: 1px solid var(--borde);
+    color: var(--texto-secundario);
+    font-size: 0.9rem;
+}
+
+/* --- MEDIA QUERIES --- */
+@media (max-width: 900px) {
+    .sobre-mi-container {
+        flex-direction: column-reverse;
+        text-align: center;
+        gap: 2rem;
+        padding-top: 6rem;
+    }
+
+    .hero-titulo {
+        font-size: 2.5rem;
+    }
+
+    .sobre-mi-foto-wrapper {
+        flex: initial;
+    }
+}
+
+@media (max-width: 600px) {
+    header {
+        position: absolute;
+    }
+
+    .nav-container {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+    }
+
+    .nav-links {
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    section {
+        padding: 4rem 1.2rem 2rem 1.2rem;
+    }
+
+    .hero-titulo {
+        font-size: 2rem;
+    }
+
+    .sobre-mi-foto-marco {
+        width: 200px;
+        height: 200px;
+    }
+
+    .cert-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+}

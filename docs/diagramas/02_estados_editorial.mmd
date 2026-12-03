@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> BORRADOR : POST /api/v1/documents
+  BORRADOR --> EN_REVISION : POST /submit-review\n(Auditoria editorial)
+  EN_REVISION --> BORRADOR : PUT /documents/{id}\n(Correccion de hallazgos)
+  BORRADOR --> PUBLICADO : POST /publish\n(Congela frozen_template)
+  EN_REVISION --> PUBLICADO : POST /publish\n(Valida metadata_contract)
+  PUBLICADO --> PUBLICADO : PUT /documents/{id}\n(Solo si allow_published_edit=true)
+  PUBLICADO --> ARCHIVADO : POST /archive\n(Terminal e inmutable)
+  BORRADOR --> [*] : DELETE /documents/{id}
+  EN_REVISION --> [*] : DELETE /documents/{id}
+  ARCHIVADO --> [*]

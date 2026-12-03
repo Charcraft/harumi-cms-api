@@ -1,0 +1,5218 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Harumi.Dev CMS Core & Metrics API",
+    "description": "API REST & WebSocket del sistema **Harumi.Dev Studio CMS** para la materia de **Aplicaciones Web (UPChiapas)**. Organiza, edita, audita y mide los dos sitios de Harumi Jacqueline Rincón Acero (**Landing Profesional** y **Blog Personal**), integrando la especificación **CMS Core API** y la **Metrics API**.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticacion (JWT)"
+        ],
+        "summary": "Iniciar sesion y obtener tokens JWT",
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "Autenticacion (JWT)"
+        ],
+        "summary": "Renovar token de acceso con refresh token",
+        "operationId": "refresh_tokens_api_v1_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Autenticacion (JWT)"
+        ],
+        "summary": "Consultar usuario autenticado",
+        "operationId": "me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/templates": {
+      "get": {
+        "tags": [
+          "CMS Core — Plantillas"
+        ],
+        "summary": "Listar plantillas registradas",
+        "operationId": "list_templates_api_v1_templates_get",
+        "parameters": [
+          {
+            "name": "target_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "LANDING_CV",
+                    "DEV_BLOG"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target Type"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CMS Core — Plantillas"
+        ],
+        "summary": "Crear plantilla (con Idempotency-Key)",
+        "operationId": "create_template_api_v1_templates_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/{template_id}": {
+      "put": {
+        "tags": [
+          "CMS Core — Plantillas"
+        ],
+        "summary": "Actualizar plantilla existente",
+        "operationId": "update_template_api_v1_templates__template_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CMS Core — Plantillas"
+        ],
+        "summary": "Eliminar plantilla con reasignacion hibrida",
+        "operationId": "delete_template_api_v1_templates__template_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/TemplateDeleteRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateDeleteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents": {
+      "get": {
+        "tags": [
+          "CMS Core — Documentos y Flujo Editorial"
+        ],
+        "summary": "Listar documentos con filtros por tipo y estado",
+        "operationId": "list_documents_api_v1_documents_get",
+        "parameters": [
+          {
+            "name": "content_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "LANDING_CV",
+                    "DEV_BLOG"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Content Type"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "BORRADOR",
+                    "EN_REVISION",
+                    "PUBLICADO",
+                    "ARCHIVADO"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CMS Core — Documentos y Flujo Editorial"
+        ],
+        "summary": "Crear documento en estado BORRADOR",
+        "operationId": "create_document_api_v1_documents_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}": {
+      "get": {
+        "tags": [
+          "CMS Core — Documentos y Flujo Editorial"
+        ],
+        "summary": "Obtener documento individual (con ETag)",
+        "operationId": "get_document_api_v1_documents__document_id__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "CMS Core — Documentos y Flujo Editorial"
+        ],
+        "summary": "Editar lienzo y metadatos respetando allow_published_edit",
+        "operationId": "update_document_api_v1_documents__document_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CMS Core — Documentos y Flujo Editorial"
+        ],
+        "summary": "Eliminacion fisica de borrador (prohibido en PUBLICADO/ARCHIVADO)",
+        "operationId": "delete_document_api_v1_documents__document_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}/submit-review": {
+      "post": {
+        "tags": [
+          "CMS Core — Documentos y Flujo Editorial"
+        ],
+        "summary": "Enviar documento a revision editorial",
+        "operationId": "submit_review_api_v1_documents__document_id__submit_review_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}/review-report": {
+      "post": {
+        "tags": [
+          "CMS Core — Documentos y Flujo Editorial"
+        ],
+        "summary": "Callback para recibir dictamen del agente revisor",
+        "operationId": "review_report_api_v1_documents__document_id__review_report_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewReportIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}/publish": {
+      "post": {
+        "tags": [
+          "CMS Core — Documentos y Flujo Editorial"
+        ],
+        "summary": "Publicar documento y congelar plantilla (frozen_template)",
+        "operationId": "publish_document_api_v1_documents__document_id__publish_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentPublishRequest",
+                "default": {
+                  "override_review_warnings": true
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}/archive": {
+      "post": {
+        "tags": [
+          "CMS Core — Documentos y Flujo Editorial"
+        ],
+        "summary": "Archivar definitivamente un documento publicado",
+        "operationId": "archive_document_api_v1_documents__document_id__archive_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}/metrics": {
+      "get": {
+        "tags": [
+          "CMS Core — Documentos y Flujo Editorial"
+        ],
+        "summary": "Pasamanos de metricas analiticas por documento",
+        "operationId": "get_document_metrics_api_v1_documents__document_id__metrics_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentMetricsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing": {
+      "get": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Obtener snapshot completo editable de la Landing",
+        "operationId": "get_landing_all_api_v1_landing_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingFullSnapshot"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/profile": {
+      "get": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Obtener Hero, Navegacion, SEO y Footer",
+        "operationId": "get_profile_api_v1_landing_profile_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingProfileOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Actualizar Hero, Navegacion, SEO, Tema y Footer",
+        "operationId": "update_profile_api_v1_landing_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LandingProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingProfileOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/landing/skills": {
+      "get": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Listar lenguajes y tecnologias",
+        "operationId": "list_skills_api_v1_landing_skills_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SkillOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Skills Api V1 Landing Skills Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Agregar lenguaje o tecnologia",
+        "operationId": "create_skill_api_v1_landing_skills_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkillCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/landing/skills/{skill_id}": {
+      "put": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Editar lenguaje o tecnologia",
+        "operationId": "update_skill_api_v1_landing_skills__skill_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "skill_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Skill Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkillCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Eliminar lenguaje",
+        "operationId": "delete_skill_api_v1_landing_skills__skill_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "skill_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Skill Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/projects": {
+      "get": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Listar proyectos del portafolio",
+        "operationId": "list_projects_api_v1_landing_projects_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Projects Api V1 Landing Projects Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Agregar proyecto al portafolio",
+        "operationId": "create_project_api_v1_landing_projects_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/landing/projects/{project_id}": {
+      "put": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Editar proyecto del portafolio",
+        "operationId": "update_project_api_v1_landing_projects__project_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Eliminar proyecto",
+        "operationId": "delete_project_api_v1_landing_projects__project_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/events": {
+      "get": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Listar eventos y torneos",
+        "operationId": "list_events_api_v1_landing_events_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EventOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Events Api V1 Landing Events Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Agregar evento o logro",
+        "operationId": "create_event_api_v1_landing_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/landing/events/{event_id}": {
+      "put": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Editar evento",
+        "operationId": "update_event_api_v1_landing_events__event_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Eliminar evento",
+        "operationId": "delete_event_api_v1_landing_events__event_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Event Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/landing/certifications": {
+      "get": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Listar certificaciones y cursos",
+        "operationId": "list_certifications_api_v1_landing_certifications_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CertificationOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Certifications Api V1 Landing Certifications Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Agregar certificacion o curso",
+        "operationId": "create_certification_api_v1_landing_certifications_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/landing/certifications/{cert_id}": {
+      "put": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Editar certificacion",
+        "operationId": "update_certification_api_v1_landing_certifications__cert_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cert Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertificationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sitio 1 — Landing Profesional (Harumi.Dev)"
+        ],
+        "summary": "Eliminar certificacion",
+        "operationId": "delete_certification_api_v1_landing_certifications__cert_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cert Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/blog/posts": {
+      "get": {
+        "tags": [
+          "Sitio 2 — Blog Personal (Harumi.Dev)"
+        ],
+        "summary": "Listar publicaciones del blog con filtros",
+        "operationId": "list_posts_api_v1_blog_posts_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "BORRADOR",
+                    "EN_REVISION",
+                    "PUBLICADO",
+                    "ARCHIVADO"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "destacado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Destacado"
+            }
+          },
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Categoria"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BlogPostOut"
+                  },
+                  "title": "Response List Posts Api V1 Blog Posts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Sitio 2 — Blog Personal (Harumi.Dev)"
+        ],
+        "summary": "Crear publicacion del blog",
+        "operationId": "create_post_api_v1_blog_posts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogPostCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPostOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/blog/posts/{post_id}": {
+      "put": {
+        "tags": [
+          "Sitio 2 — Blog Personal (Harumi.Dev)"
+        ],
+        "summary": "Actualizar publicacion del blog",
+        "operationId": "update_post_api_v1_blog_posts__post_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Post Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogPostUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPostOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sitio 2 — Blog Personal (Harumi.Dev)"
+        ],
+        "summary": "Eliminar publicacion del blog",
+        "operationId": "delete_post_api_v1_blog_posts__post_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "post_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Post Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/blog/posts/audit-preview": {
+      "post": {
+        "tags": [
+          "Sitio 2 — Blog Personal (Harumi.Dev)"
+        ],
+        "summary": "Auditar ortografia, longitud y SEO de un borrador antes de publicar",
+        "operationId": "audit_post_preview_api_v1_blog_posts_audit_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogPostCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/blog/comments": {
+      "get": {
+        "tags": [
+          "Sitio 2 — Blog Personal (Harumi.Dev)"
+        ],
+        "summary": "Listar todos los comentarios del blog",
+        "operationId": "list_comments_api_v1_blog_comments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BlogCommentOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Comments Api V1 Blog Comments Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Sitio 2 — Blog Personal (Harumi.Dev)"
+        ],
+        "summary": "Crear comentario desde el panel",
+        "operationId": "create_comment_api_v1_blog_comments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCommentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCommentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/blog/comments/{comment_id}": {
+      "patch": {
+        "tags": [
+          "Sitio 2 — Blog Personal (Harumi.Dev)"
+        ],
+        "summary": "Aprobar u ocultar un comentario",
+        "operationId": "moderate_comment_api_v1_blog_comments__comment_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "comment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Comment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCommentModerate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCommentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sitio 2 — Blog Personal (Harumi.Dev)"
+        ],
+        "summary": "Eliminar comentario",
+        "operationId": "delete_comment_api_v1_blog_comments__comment_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "comment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Comment Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/media": {
+      "get": {
+        "tags": [
+          "Biblioteca de Medios"
+        ],
+        "summary": "Listar imagenes de la galeria y subidas",
+        "operationId": "list_media_api_v1_media_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MediaAssetOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Media Api V1 Media Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Biblioteca de Medios"
+        ],
+        "summary": "Subir imagen multipart con alt_text obligatorio y validacion MIME",
+        "operationId": "upload_media_api_v1_media_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_media_api_v1_media_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/media/{media_id}": {
+      "delete": {
+        "tags": [
+          "Biblioteca de Medios"
+        ],
+        "summary": "Eliminar imagen subida",
+        "operationId": "delete_media_api_v1_media__media_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "media_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Media Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/metrics/events": {
+      "post": {
+        "tags": [
+          "Metrics API — Analitica y Telemetria"
+        ],
+        "summary": "Registrar evento de navegacion o lectura (Landing / Blog)",
+        "operationId": "ingest_event_api_v1_metrics_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetricEventCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/metrics/summary": {
+      "get": {
+        "tags": [
+          "Metrics API — Analitica y Telemetria"
+        ],
+        "summary": "Resumen analitico global (Landing + Blog + salud de contenido)",
+        "operationId": "get_summary_api_v1_metrics_summary_get",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 1,
+              "default": 14,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricsDashboardSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/metrics/sites/{site_slug}": {
+      "get": {
+        "tags": [
+          "Metrics API — Analitica y Telemetria"
+        ],
+        "summary": "Metricas filtradas por sitio (landing o blog)",
+        "operationId": "get_site_metrics_api_v1_metrics_sites__site_slug__get",
+        "parameters": [
+          {
+            "name": "site_slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Site Slug"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 1,
+              "default": 14,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteMetricSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/metrics/documents/{document_id}": {
+      "get": {
+        "tags": [
+          "Metrics API — Analitica y Telemetria"
+        ],
+        "summary": "Metricas detalladas de un documento publicado",
+        "operationId": "get_doc_metrics_api_v1_metrics_documents__document_id__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentMetricsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/landing": {
+      "get": {
+        "tags": [
+          "Entrega Publica — Sitios de Harumi"
+        ],
+        "summary": "Contenido publicado de la Landing Profesional",
+        "operationId": "public_landing_api_v1_public_landing_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingFullSnapshot"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/blog": {
+      "get": {
+        "tags": [
+          "Entrega Publica — Sitios de Harumi"
+        ],
+        "summary": "Contenido publicado del Blog Personal (perfil, carrusel, posts y comentarios)",
+        "operationId": "public_blog_api_v1_public_blog_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/comments": {
+      "post": {
+        "tags": [
+          "Entrega Publica — Sitios de Harumi"
+        ],
+        "summary": "Publicar comentario desde el blog publico",
+        "operationId": "public_create_comment_api_v1_public_comments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCommentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCommentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/posts": {
+      "get": {
+        "tags": [
+          "Entrega Publica — Sitios de Harumi"
+        ],
+        "summary": "Compatibilidad legacy: listar publicaciones publicadas",
+        "operationId": "legacy_list_posts_api_posts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BlogPostOut"
+                  },
+                  "type": "array",
+                  "title": "Response Legacy List Posts Api Posts Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/comentarios": {
+      "get": {
+        "tags": [
+          "Entrega Publica — Sitios de Harumi"
+        ],
+        "summary": "Compatibilidad legacy: listar comentarios aprobados",
+        "operationId": "legacy_list_comments_api_comentarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BlogCommentOut"
+                  },
+                  "type": "array",
+                  "title": "Response Legacy List Comments Api Comentarios Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Entrega Publica — Sitios de Harumi"
+        ],
+        "summary": "Compatibilidad legacy: crear comentario publico",
+        "operationId": "legacy_create_comment_api_comentarios_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogCommentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogCommentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tools/backup": {
+      "get": {
+        "tags": [
+          "Herramientas y Respaldo"
+        ],
+        "summary": "Exportar respaldo JSON completo de Landing, Blog, Plantillas y Medios",
+        "operationId": "export_full_backup_api_v1_tools_backup_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tools/audit-logs": {
+      "get": {
+        "tags": [
+          "Herramientas y Respaldo"
+        ],
+        "summary": "Consultar bitacora reciente de cambios realizados en el CMS",
+        "operationId": "get_audit_logs_api_v1_tools_audit_logs_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 30,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Herramientas y Respaldo"
+        ],
+        "summary": "Estado operativo del servicio",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BlogCommentCreate": {
+        "properties": {
+          "autor": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Autor",
+            "default": "Invitado"
+          },
+          "texto": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 2,
+            "title": "Texto"
+          },
+          "post_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto"
+        ],
+        "title": "BlogCommentCreate"
+      },
+      "BlogCommentModerate": {
+        "properties": {
+          "approved": {
+            "type": "boolean",
+            "title": "Approved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "approved"
+        ],
+        "title": "BlogCommentModerate"
+      },
+      "BlogCommentOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "legacy_id": {
+            "type": "integer",
+            "title": "Legacy Id"
+          },
+          "post_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Id"
+          },
+          "autor": {
+            "type": "string",
+            "title": "Autor"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "fecha": {
+            "type": "string",
+            "title": "Fecha"
+          },
+          "approved": {
+            "type": "boolean",
+            "title": "Approved"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "legacy_id",
+          "autor",
+          "texto",
+          "fecha",
+          "approved",
+          "created_at"
+        ],
+        "title": "BlogCommentOut"
+      },
+      "BlogPostCreate": {
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Titulo"
+          },
+          "contenido": {
+            "type": "string",
+            "maxLength": 10000,
+            "minLength": 10,
+            "title": "Contenido"
+          },
+          "imagen": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Imagen",
+            "default": "/site/imagenes/perfil.jpeg"
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Categoria",
+            "default": "General"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "fecha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha"
+          },
+          "destacado": {
+            "type": "boolean",
+            "title": "Destacado",
+            "default": false
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "BORRADOR",
+              "EN_REVISION",
+              "PUBLICADO",
+              "ARCHIVADO"
+            ],
+            "title": "Status",
+            "default": "PUBLICADO"
+          }
+        },
+        "type": "object",
+        "required": [
+          "titulo",
+          "contenido"
+        ],
+        "title": "BlogPostCreate"
+      },
+      "BlogPostOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "legacy_id": {
+            "type": "integer",
+            "title": "Legacy Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "titulo": {
+            "type": "string",
+            "title": "Titulo"
+          },
+          "contenido": {
+            "type": "string",
+            "title": "Contenido"
+          },
+          "imagen": {
+            "type": "string",
+            "title": "Imagen"
+          },
+          "categoria": {
+            "type": "string",
+            "title": "Categoria"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "fecha": {
+            "type": "string",
+            "title": "Fecha"
+          },
+          "destacado": {
+            "type": "boolean",
+            "title": "Destacado"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "BORRADOR",
+              "EN_REVISION",
+              "PUBLICADO",
+              "ARCHIVADO"
+            ],
+            "title": "Status"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "views_count": {
+            "type": "integer",
+            "title": "Views Count"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "legacy_id",
+          "slug",
+          "titulo",
+          "contenido",
+          "imagen",
+          "categoria",
+          "tags",
+          "fecha",
+          "destacado",
+          "status",
+          "views_count",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "BlogPostOut"
+      },
+      "BlogPostUpdate": {
+        "properties": {
+          "titulo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titulo"
+          },
+          "contenido": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10000,
+                "minLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contenido"
+          },
+          "imagen": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagen"
+          },
+          "categoria": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoria"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "fecha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fecha"
+          },
+          "destacado": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destacado"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "BORRADOR",
+                  "EN_REVISION",
+                  "PUBLICADO",
+                  "ARCHIVADO"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "title": "BlogPostUpdate"
+      },
+      "Body_upload_media_api_v1_media_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "alt_text": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Alt Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "alt_text"
+        ],
+        "title": "Body_upload_media_api_v1_media_post"
+      },
+      "CanvasBlockIn": {
+        "properties": {
+          "block_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Block Id"
+          },
+          "block_type": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 2,
+            "title": "Block Type"
+          },
+          "order_index": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Order Index"
+          },
+          "content_payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Content Payload"
+          },
+          "style_config": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Style Config"
+          }
+        },
+        "type": "object",
+        "required": [
+          "block_type",
+          "order_index"
+        ],
+        "title": "CanvasBlockIn"
+      },
+      "CanvasBlockOut": {
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "title": "Block Id"
+          },
+          "block_type": {
+            "type": "string",
+            "title": "Block Type"
+          },
+          "order_index": {
+            "type": "integer",
+            "title": "Order Index"
+          },
+          "content_payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Content Payload"
+          },
+          "style_config": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Style Config"
+          }
+        },
+        "type": "object",
+        "required": [
+          "block_id",
+          "block_type",
+          "order_index",
+          "content_payload"
+        ],
+        "title": "CanvasBlockOut"
+      },
+      "CertificationCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Title"
+          },
+          "issuer": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Issuer"
+          },
+          "year": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 2,
+            "title": "Year"
+          },
+          "credential_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Url"
+          },
+          "order_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Index"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "issuer",
+          "year"
+        ],
+        "title": "CertificationCreate"
+      },
+      "CertificationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "issuer": {
+            "type": "string",
+            "title": "Issuer"
+          },
+          "year": {
+            "type": "string",
+            "title": "Year"
+          },
+          "credential_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Url"
+          },
+          "order_index": {
+            "type": "integer",
+            "title": "Order Index"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "issuer",
+          "year",
+          "order_index",
+          "is_visible"
+        ],
+        "title": "CertificationOut"
+      },
+      "ContentHealthItem": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "warning"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "label",
+          "status",
+          "detail"
+        ],
+        "title": "ContentHealthItem"
+      },
+      "DailyPoint": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "landing_views": {
+            "type": "integer",
+            "title": "Landing Views"
+          },
+          "blog_views": {
+            "type": "integer",
+            "title": "Blog Views"
+          },
+          "total_views": {
+            "type": "integer",
+            "title": "Total Views"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "landing_views",
+          "blog_views",
+          "total_views"
+        ],
+        "title": "DailyPoint"
+      },
+      "DocumentCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 220,
+            "minLength": 3,
+            "title": "Title"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 180
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "LANDING_CV",
+              "DEV_BLOG"
+            ],
+            "title": "Content Type"
+          },
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "metadata_values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata Values"
+          },
+          "canvas_blocks": {
+            "items": {
+              "$ref": "#/components/schemas/CanvasBlockIn"
+            },
+            "type": "array",
+            "title": "Canvas Blocks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "content_type",
+          "template_id"
+        ],
+        "title": "DocumentCreate"
+      },
+      "DocumentListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "DocumentListResponse"
+      },
+      "DocumentMetricsOut": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "metric_reference_id": {
+            "type": "string",
+            "title": "Metric Reference Id"
+          },
+          "views_total": {
+            "type": "integer",
+            "title": "Views Total"
+          },
+          "unique_visitors": {
+            "type": "integer",
+            "title": "Unique Visitors"
+          },
+          "avg_dwell_time_sec": {
+            "type": "integer",
+            "title": "Avg Dwell Time Sec"
+          },
+          "bounce_rate_bp": {
+            "type": "integer",
+            "title": "Bounce Rate Bp"
+          },
+          "conversion_rate_bp": {
+            "type": "integer",
+            "title": "Conversion Rate Bp"
+          },
+          "ad_impressions": {
+            "type": "integer",
+            "title": "Ad Impressions"
+          },
+          "post_lifecycle_stage": {
+            "type": "string",
+            "enum": [
+              "LANZAMIENTO",
+              "CRECIMIENTO",
+              "MADUREZ",
+              "EVERGREEN"
+            ],
+            "title": "Post Lifecycle Stage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "metric_reference_id",
+          "views_total",
+          "unique_visitors",
+          "avg_dwell_time_sec",
+          "bounce_rate_bp",
+          "conversion_rate_bp",
+          "ad_impressions",
+          "post_lifecycle_stage"
+        ],
+        "title": "DocumentMetricsOut"
+      },
+      "DocumentOut": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "LANDING_CV",
+              "DEV_BLOG"
+            ],
+            "title": "Content Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "BORRADOR",
+              "EN_REVISION",
+              "PUBLICADO",
+              "ARCHIVADO"
+            ],
+            "title": "Status"
+          },
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "frozen_template": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frozen Template"
+          },
+          "metadata_values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata Values"
+          },
+          "canvas_blocks": {
+            "items": {
+              "$ref": "#/components/schemas/CanvasBlockOut"
+            },
+            "type": "array",
+            "title": "Canvas Blocks"
+          },
+          "latest_review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewReportOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "slug",
+          "title",
+          "content_type",
+          "status",
+          "template_id",
+          "metadata_values",
+          "canvas_blocks",
+          "version",
+          "updated_at"
+        ],
+        "title": "DocumentOut"
+      },
+      "DocumentPublishRequest": {
+        "properties": {
+          "override_review_warnings": {
+            "type": "boolean",
+            "title": "Override Review Warnings",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "DocumentPublishRequest"
+      },
+      "DocumentUpdate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 220,
+            "minLength": 3,
+            "title": "Title"
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 2,
+            "title": "Slug"
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Id"
+          },
+          "metadata_values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata Values"
+          },
+          "canvas_blocks": {
+            "items": {
+              "$ref": "#/components/schemas/CanvasBlockIn"
+            },
+            "type": "array",
+            "title": "Canvas Blocks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "slug"
+        ],
+        "title": "DocumentUpdate"
+      },
+      "EventCreate": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Tag"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 220,
+            "minLength": 3,
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 5,
+            "title": "Description"
+          },
+          "image_url": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 2,
+            "title": "Image Url"
+          },
+          "event_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Date"
+          },
+          "order_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Index"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "tag",
+          "title",
+          "description",
+          "image_url"
+        ],
+        "title": "EventCreate"
+      },
+      "EventOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tag": {
+            "type": "string",
+            "title": "Tag"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "image_url": {
+            "type": "string",
+            "title": "Image Url"
+          },
+          "event_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Date"
+          },
+          "order_index": {
+            "type": "integer",
+            "title": "Order Index"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "tag",
+          "title",
+          "description",
+          "image_url",
+          "order_index",
+          "is_visible"
+        ],
+        "title": "EventOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LandingFullSnapshot": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/LandingProfileOut"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillOut"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectOut"
+            },
+            "type": "array",
+            "title": "Projects"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventOut"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "certifications": {
+            "items": {
+              "$ref": "#/components/schemas/CertificationOut"
+            },
+            "type": "array",
+            "title": "Certifications"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile",
+          "skills",
+          "projects",
+          "events",
+          "certifications"
+        ],
+        "title": "LandingFullSnapshot"
+      },
+      "LandingProfileOut": {
+        "properties": {
+          "logo_primary": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Logo Primary"
+          },
+          "logo_accent": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Logo Accent",
+            "default": ".Dev"
+          },
+          "hero_greeting": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Hero Greeting"
+          },
+          "hero_name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Hero Name"
+          },
+          "hero_title": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 4,
+            "title": "Hero Title"
+          },
+          "hero_description": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 4,
+            "title": "Hero Description"
+          },
+          "cta_text": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Cta Text"
+          },
+          "cta_href": {
+            "type": "string",
+            "maxLength": 180,
+            "title": "Cta Href",
+            "default": "#proyectos"
+          },
+          "profile_image": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Profile Image"
+          },
+          "blog_author_name": {
+            "type": "string",
+            "maxLength": 140,
+            "minLength": 2,
+            "title": "Blog Author Name"
+          },
+          "blog_author_role": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 2,
+            "title": "Blog Author Role"
+          },
+          "footer_text": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 2,
+            "title": "Footer Text"
+          },
+          "seo_title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 4,
+            "title": "Seo Title"
+          },
+          "seo_description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 4,
+            "title": "Seo Description"
+          },
+          "accent_color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Accent Color",
+            "default": "#FFB6C1"
+          },
+          "title_lilac_color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Title Lilac Color",
+            "default": "#9D8BB0"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "logo_primary",
+          "hero_greeting",
+          "hero_name",
+          "hero_title",
+          "hero_description",
+          "cta_text",
+          "profile_image",
+          "blog_author_name",
+          "blog_author_role",
+          "footer_text",
+          "seo_title",
+          "seo_description",
+          "id",
+          "updated_at"
+        ],
+        "title": "LandingProfileOut"
+      },
+      "LandingProfileUpdate": {
+        "properties": {
+          "logo_primary": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Logo Primary"
+          },
+          "logo_accent": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Logo Accent",
+            "default": ".Dev"
+          },
+          "hero_greeting": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Hero Greeting"
+          },
+          "hero_name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Hero Name"
+          },
+          "hero_title": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 4,
+            "title": "Hero Title"
+          },
+          "hero_description": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 4,
+            "title": "Hero Description"
+          },
+          "cta_text": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Cta Text"
+          },
+          "cta_href": {
+            "type": "string",
+            "maxLength": 180,
+            "title": "Cta Href",
+            "default": "#proyectos"
+          },
+          "profile_image": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Profile Image"
+          },
+          "blog_author_name": {
+            "type": "string",
+            "maxLength": 140,
+            "minLength": 2,
+            "title": "Blog Author Name"
+          },
+          "blog_author_role": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 2,
+            "title": "Blog Author Role"
+          },
+          "footer_text": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 2,
+            "title": "Footer Text"
+          },
+          "seo_title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 4,
+            "title": "Seo Title"
+          },
+          "seo_description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 4,
+            "title": "Seo Description"
+          },
+          "accent_color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Accent Color",
+            "default": "#FFB6C1"
+          },
+          "title_lilac_color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "title": "Title Lilac Color",
+            "default": "#9D8BB0"
+          }
+        },
+        "type": "object",
+        "required": [
+          "logo_primary",
+          "hero_greeting",
+          "hero_name",
+          "hero_title",
+          "hero_description",
+          "cta_text",
+          "profile_image",
+          "blog_author_name",
+          "blog_author_role",
+          "footer_text",
+          "seo_title",
+          "seo_description"
+        ],
+        "title": "LandingProfileUpdate"
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Email",
+            "examples": [
+              "harumi@harumi.dev"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "minLength": 4,
+            "title": "Password",
+            "examples": [
+              "HarumiCMS2026!"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest"
+      },
+      "MediaAssetOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "alt_text": {
+            "type": "string",
+            "title": "Alt Text"
+          },
+          "mime_type": {
+            "type": "string",
+            "title": "Mime Type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "url",
+          "alt_text",
+          "mime_type",
+          "size_bytes",
+          "source",
+          "created_at"
+        ],
+        "title": "MediaAssetOut"
+      },
+      "MetadataFieldRule": {
+        "properties": {
+          "field_key": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Field Key"
+          },
+          "expected_type": {
+            "type": "string",
+            "enum": [
+              "STRING",
+              "INT",
+              "BOOL",
+              "URL",
+              "LIST"
+            ],
+            "title": "Expected Type",
+            "default": "STRING"
+          },
+          "is_required": {
+            "type": "boolean",
+            "title": "Is Required",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "field_key"
+        ],
+        "title": "MetadataFieldRule"
+      },
+      "MetricEventCreate": {
+        "properties": {
+          "site_slug": {
+            "type": "string",
+            "enum": [
+              "landing",
+              "blog"
+            ],
+            "title": "Site Slug"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 260,
+            "minLength": 1,
+            "title": "Path"
+          },
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "pageview",
+              "click",
+              "read"
+            ],
+            "title": "Event Type",
+            "default": "pageview"
+          },
+          "visitor_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visitor Hash"
+          },
+          "dwell_seconds": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 0.0,
+            "title": "Dwell Seconds",
+            "default": 60
+          },
+          "bounced": {
+            "type": "boolean",
+            "title": "Bounced",
+            "default": false
+          },
+          "converted": {
+            "type": "boolean",
+            "title": "Converted",
+            "default": false
+          },
+          "referrer": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Referrer",
+            "default": "directo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_slug",
+          "path"
+        ],
+        "title": "MetricEventCreate"
+      },
+      "MetricsDashboardSummary": {
+        "properties": {
+          "period_days": {
+            "type": "integer",
+            "title": "Period Days"
+          },
+          "total_views": {
+            "type": "integer",
+            "title": "Total Views"
+          },
+          "unique_visitors": {
+            "type": "integer",
+            "title": "Unique Visitors"
+          },
+          "avg_dwell_time_sec": {
+            "type": "integer",
+            "title": "Avg Dwell Time Sec"
+          },
+          "bounce_rate_pct": {
+            "type": "number",
+            "title": "Bounce Rate Pct"
+          },
+          "published_posts": {
+            "type": "integer",
+            "title": "Published Posts"
+          },
+          "draft_posts": {
+            "type": "integer",
+            "title": "Draft Posts"
+          },
+          "pending_comments": {
+            "type": "integer",
+            "title": "Pending Comments"
+          },
+          "landing_items_count": {
+            "type": "integer",
+            "title": "Landing Items Count"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/SiteMetricSummary"
+            },
+            "type": "array",
+            "title": "Sites"
+          },
+          "daily_series": {
+            "items": {
+              "$ref": "#/components/schemas/DailyPoint"
+            },
+            "type": "array",
+            "title": "Daily Series"
+          },
+          "top_content": {
+            "items": {
+              "$ref": "#/components/schemas/TopContentItem"
+            },
+            "type": "array",
+            "title": "Top Content"
+          },
+          "top_referrers": {
+            "items": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Top Referrers"
+          },
+          "content_health": {
+            "items": {
+              "$ref": "#/components/schemas/ContentHealthItem"
+            },
+            "type": "array",
+            "title": "Content Health"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period_days",
+          "total_views",
+          "unique_visitors",
+          "avg_dwell_time_sec",
+          "bounce_rate_pct",
+          "published_posts",
+          "draft_posts",
+          "pending_comments",
+          "landing_items_count",
+          "sites",
+          "daily_series",
+          "top_content",
+          "top_referrers",
+          "content_health"
+        ],
+        "title": "MetricsDashboardSummary"
+      },
+      "ProjectCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1200,
+            "minLength": 5,
+            "title": "Description"
+          },
+          "technologies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Technologies"
+          },
+          "repo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repo Url"
+          },
+          "demo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Url"
+          },
+          "order_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Index"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "description"
+        ],
+        "title": "ProjectCreate"
+      },
+      "ProjectOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "technologies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Technologies"
+          },
+          "repo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repo Url"
+          },
+          "demo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Url"
+          },
+          "order_index": {
+            "type": "integer",
+            "title": "Order Index"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "technologies",
+          "order_index",
+          "is_visible"
+        ],
+        "title": "ProjectOut"
+      },
+      "RefreshRequest": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "minLength": 10,
+            "title": "Refresh Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest"
+      },
+      "ReviewFinding": {
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ],
+            "title": "Severity",
+            "default": "warning"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "issue": {
+            "type": "string",
+            "title": "Issue"
+          },
+          "suggestion": {
+            "type": "string",
+            "title": "Suggestion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "issue",
+          "suggestion"
+        ],
+        "title": "ReviewFinding"
+      },
+      "ReviewReportIn": {
+        "properties": {
+          "report_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Id"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewFinding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "audited_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audited At"
+          }
+        },
+        "type": "object",
+        "title": "ReviewReportIn"
+      },
+      "ReviewReportOut": {
+        "properties": {
+          "report_id": {
+            "type": "string",
+            "title": "Report Id"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewFinding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score",
+            "default": 100
+          },
+          "audited_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Audited At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "report_id",
+          "findings",
+          "audited_at"
+        ],
+        "title": "ReviewReportOut"
+      },
+      "SiteMetricSummary": {
+        "properties": {
+          "site_slug": {
+            "type": "string",
+            "title": "Site Slug"
+          },
+          "site_name": {
+            "type": "string",
+            "title": "Site Name"
+          },
+          "views_total": {
+            "type": "integer",
+            "title": "Views Total"
+          },
+          "unique_visitors": {
+            "type": "integer",
+            "title": "Unique Visitors"
+          },
+          "avg_dwell_time_sec": {
+            "type": "integer",
+            "title": "Avg Dwell Time Sec"
+          },
+          "bounce_rate_pct": {
+            "type": "number",
+            "title": "Bounce Rate Pct"
+          },
+          "conversion_rate_pct": {
+            "type": "number",
+            "title": "Conversion Rate Pct"
+          },
+          "share_pct": {
+            "type": "number",
+            "title": "Share Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_slug",
+          "site_name",
+          "views_total",
+          "unique_visitors",
+          "avg_dwell_time_sec",
+          "bounce_rate_pct",
+          "conversion_rate_pct",
+          "share_pct"
+        ],
+        "title": "SiteMetricSummary"
+      },
+      "SkillCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "icon_url": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 4,
+            "title": "Icon Url"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Category",
+            "default": "Lenguaje"
+          },
+          "order_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Index"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "icon_url"
+        ],
+        "title": "SkillCreate"
+      },
+      "SkillOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "icon_url": {
+            "type": "string",
+            "title": "Icon Url"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "order_index": {
+            "type": "integer",
+            "title": "Order Index"
+          },
+          "is_visible": {
+            "type": "boolean",
+            "title": "Is Visible"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "icon_url",
+          "category",
+          "order_index",
+          "is_visible"
+        ],
+        "title": "SkillOut"
+      },
+      "TemplateCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 140,
+            "minLength": 3,
+            "title": "Name"
+          },
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "LANDING_CV",
+              "DEV_BLOG"
+            ],
+            "title": "Target Type"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default",
+            "default": false
+          },
+          "allow_published_edit": {
+            "type": "boolean",
+            "title": "Allow Published Edit",
+            "default": true
+          },
+          "metadata_contract": {
+            "items": {
+              "$ref": "#/components/schemas/MetadataFieldRule"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Metadata Contract"
+          },
+          "layout_structure": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Layout Structure"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "target_type",
+          "metadata_contract"
+        ],
+        "title": "TemplateCreate"
+      },
+      "TemplateDeleteRequest": {
+        "properties": {
+          "fallback_template_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Template Id"
+          }
+        },
+        "type": "object",
+        "title": "TemplateDeleteRequest"
+      },
+      "TemplateDeleteResponse": {
+        "properties": {
+          "deleted_template_id": {
+            "type": "string",
+            "title": "Deleted Template Id"
+          },
+          "reassigned_drafts_count": {
+            "type": "integer",
+            "title": "Reassigned Drafts Count"
+          },
+          "active_fallback_template_id": {
+            "type": "string",
+            "title": "Active Fallback Template Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "deleted_template_id",
+          "reassigned_drafts_count",
+          "active_fallback_template_id"
+        ],
+        "title": "TemplateDeleteResponse"
+      },
+      "TemplateListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "TemplateListResponse"
+      },
+      "TemplateOut": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "LANDING_CV",
+              "DEV_BLOG"
+            ],
+            "title": "Target Type"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default"
+          },
+          "allow_published_edit": {
+            "type": "boolean",
+            "title": "Allow Published Edit"
+          },
+          "metadata_contract": {
+            "items": {
+              "$ref": "#/components/schemas/MetadataFieldRule"
+            },
+            "type": "array",
+            "title": "Metadata Contract"
+          },
+          "layout_structure": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Layout Structure"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "template_id",
+          "name",
+          "target_type",
+          "is_default",
+          "allow_published_edit",
+          "metadata_contract",
+          "layout_structure",
+          "created_at"
+        ],
+        "title": "TemplateOut"
+      },
+      "TemplateUpdate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 140,
+            "minLength": 3,
+            "title": "Name"
+          },
+          "target_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "LANDING_CV",
+                  "DEV_BLOG"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Type"
+          },
+          "allow_published_edit": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allow Published Edit"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default"
+          },
+          "metadata_contract": {
+            "items": {
+              "$ref": "#/components/schemas/MetadataFieldRule"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Metadata Contract"
+          },
+          "layout_structure": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Layout Structure"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "is_default",
+          "metadata_contract"
+        ],
+        "title": "TemplateUpdate"
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserProfileOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expires_in",
+          "user"
+        ],
+        "title": "TokenResponse"
+      },
+      "TopContentItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "site_slug": {
+            "type": "string",
+            "title": "Site Slug"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "views": {
+            "type": "integer",
+            "title": "Views"
+          },
+          "featured": {
+            "type": "boolean",
+            "title": "Featured"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "site_slug",
+          "category",
+          "views",
+          "featured",
+          "status"
+        ],
+        "title": "TopContentItem"
+      },
+      "UserProfileOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "avatar_url": {
+            "type": "string",
+            "title": "Avatar Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "full_name",
+          "role",
+          "avatar_url"
+        ],
+        "title": "UserProfileOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Autenticacion (JWT)",
+      "description": "Inicio de sesion, renovacion de tokens y perfil del administrador."
+    },
+    {
+      "name": "CMS Core — Plantillas",
+      "description": "Gestion de plantillas reutilizables con contratos de metadatos e invariantes de existencia."
+    },
+    {
+      "name": "CMS Core — Documentos y Flujo Editorial",
+      "description": "Ciclo de vida BORRADOR -> EN_REVISION -> PUBLICADO -> ARCHIVADO, auditoria editorial, frozen_template y WebSocket live-preview."
+    },
+    {
+      "name": "Sitio 1 — Landing Profesional (Harumi.Dev)",
+      "description": "Gestion granular por seccion de la Landing Profesional: Hero/Portada, Lenguajes, Proyectos, Eventos y Certificaciones."
+    },
+    {
+      "name": "Sitio 2 — Blog Personal (Harumi.Dev)",
+      "description": "CRUD de publicaciones, carrusel Projekt de destacados, auditoria de borradores y moderacion de comentarios."
+    },
+    {
+      "name": "Biblioteca de Medios",
+      "description": "Galeria multimedia y subida segura con validacion MIME real y texto alternativo obligatorio."
+    },
+    {
+      "name": "Metrics API — Analitica y Telemetria",
+      "description": "Segunda API logica: recoleccion de visitas, retencion, fuentes de trafico y salud editorial."
+    },
+    {
+      "name": "Entrega Publica — Sitios de Harumi",
+      "description": "Endpoints publicos de lectura que hidratan la Landing y el Blog en vivo."
+    },
+    {
+      "name": "Herramientas y Respaldo",
+      "description": "Respaldo JSON completo y bitacora de auditoria."
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://harumi-cms-api.vercel.app",
+      "description": "Produccion (Vercel Serverless + Blob Storage)"
+    },
+    {
+      "url": "http://localhost:8080",
+      "description": "Desarrollo Local (Uvicorn)"
+    }
+  ]
+}

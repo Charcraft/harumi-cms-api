@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="page-title">Harumi | Ingeniería en Tecnología de la Información e Innovación Digital</title>
+  <meta id="page-meta-desc" name="description" content="Portafolio profesional de Harumi Jacqueline Rincón Acero">
+  <link rel="stylesheet" href="/site/styles.css">
+</head>
+<body>
+  <header>
+    <nav class="nav-container">
+      <a href="/site/landing/" class="logo" id="site-logo">Harumi<span>.Dev</span></a>
+      <ul class="nav-links">
+        <li><a href="#sobre-mi">Sobre mí</a></li>
+        <li><a href="#lenguajes">Lenguajes</a></li>
+        <li><a href="#proyectos">Proyectos</a></li>
+        <li><a href="#eventos">Eventos</a></li>
+        <li><a href="#certificaciones">Certificaciones</a></li>
+        <li><a href="/site/blog/">Blog</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section id="sobre-mi">
+    <div class="sobre-mi-container">
+      <div class="sobre-mi-texto">
+        <p class="hero-sub"><span id="hero-greeting">Hola, soy</span> <span class="nombre-cursiva" id="hero-name">Harumi Jacqueline Rincón Acero</span></p>
+        <h1 class="hero-titulo" id="hero-title">Soy estudiante de la Universidad Politécnica de Chiapas.</h1>
+        <p class="hero-descripcion" id="hero-desc">Soy estudiante de la carrera de Ingeniería en Tecnologías de la Información e Innovación Digital.</p>
+        <div>
+          <a href="#proyectos" class="btn-cta" id="hero-cta">Ver mis proyectos</a>
+        </div>
+      </div>
+      <div class="sobre-mi-foto-wrapper">
+        <div class="sobre-mi-foto-marco">
+          <img class="perfil-img" id="hero-img" src="/site/imagenes/perfil.jpeg" alt="Harumi Jacqueline Rincón Acero">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lenguajes">
+    <h2 class="titulo-seccion">Lenguajes de Programación</h2>
+    <div class="skills-grid" id="skills-grid"></div>
+  </section>
+
+  <section id="proyectos">
+    <h2 class="titulo-seccion">Mis Proyectos</h2>
+    <div class="proyectos-grid" id="proyectos-grid"></div>
+  </section>
+
+  <section id="eventos">
+    <h2 class="titulo-seccion">Eventos</h2>
+    <div class="eventos-grid" id="eventos-grid"></div>
+  </section>
+
+  <section id="certificaciones">
+    <h2 class="titulo-seccion">Certificaciones y Cursos</h2>
+    <div class="cert-lista" id="cert-lista"></div>
+  </section>
+
+  <footer>
+    <p id="footer-text">&copy; 2026 Harumi Jacqueline Rincón Acero.</p>
+  </footer>
+
+  <script>
+    function esc(v) {
+      return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    async function hydrateLanding() {
+      const res = await fetch('/api/v1/public/landing');
+      if (!res.ok) return;
+      const data = await res.json();
+      const p = data.profile;
+      document.title = p.seo_title || document.title;
+      const meta = document.getElementById('page-meta-desc');
+      if (meta) meta.setAttribute('content', p.seo_description || '');
+      document.documentElement.style.setProperty('--acento', p.accent_color || '#FFB6C1');
+      document.documentElement.style.setProperty('--titulo-lila', p.title_lilac_color || '#9D8BB0');
+
+      document.getElementById('site-logo').innerHTML = `${esc(p.logo_primary)}<span>${esc(p.logo_accent)}</span>`;
+      document.getElementById('hero-greeting').textContent = p.hero_greeting;
+      document.getElementById('hero-name').textContent = p.hero_name;
+      document.getElementById('hero-title').textContent = p.hero_title;
+      document.getElementById('hero-desc').textContent = p.hero_description;
+      const cta = document.getElementById('hero-cta');
+      cta.textContent = p.cta_text;
+      cta.setAttribute('href', p.cta_href || '#proyectos');
+      const img = document.getElementById('hero-img');
+      img.src = p.profile_image || '/site/imagenes/perfil.jpeg';
+      document.getElementById('footer-text').textContent = p.footer_text;
+
+      document.getElementById('skills-grid').innerHTML = (data.skills || []).map(s => `
+        <div class="skill-card">
+          <img src="${esc(s.icon_url)}" alt="${esc(s.name)}" width="40" height="40">
+          <p>${esc(s.name)}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('proyectos-grid').innerHTML = (data.projects || []).map(pr => `
+        <div class="proyecto-card">
+          <div class="proyecto-info">
+            <h3 class="proyecto-titulo">${esc(pr.title)}</h3>
+            <p class="proyecto-desc">${esc(pr.description)}</p>
+            <ul class="proyecto-tech">${(pr.technologies || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('eventos-grid').innerHTML = (data.events || []).map(ev => `
+        <div class="evento-card">
+          <div class="evento-contenedor-img">
+            <img class="evento-img" src="${esc(ev.image_url)}" alt="${esc(ev.title)}" onerror="this.src='/site/imagenes/perfil.jpeg'">
+          </div>
+          <div class="evento-info">
+            <span class="evento-tag">${esc(ev.tag)}</span>
+            <h3 class="evento-titulo">${esc(ev.title)}</h3>
+            <p class="evento-desc">${esc(ev.description)}</p>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('cert-lista').innerHTML = (data.certifications || []).map(c => `
+        <div class="cert-item">
+          <div class="cert-info">
+            <h3>${esc(c.title)}</h3>
+            <p>${esc(c.issuer)}</p>
+          </div>
+          <div class="cert-fecha">${esc(c.year)}</div>
+        </div>
+      `).join('');
+    }
+
+    hydrateLanding();
+    // Telemetria real hacia Metrics API
+    fetch('/api/v1/metrics/events', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        site_slug: 'landing',
+        path: '/site/landing/',
+        event_type: 'pageview',
+        dwell_seconds: 120,
+        referrer: document.referrer ? new URL(document.referrer).hostname : 'directo'
+      })
+    }).catch(() => {});
+  </script>
+</body>
+</html>
